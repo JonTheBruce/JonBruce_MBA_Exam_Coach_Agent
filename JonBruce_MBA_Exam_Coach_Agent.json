@@ -1,0 +1,359 @@
+{
+  "name": "JonBruce_MBA_Exam_Coach_Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "authentication": "basicAuth",
+        "initialMessages": "Hi Jon! I'm your INFSYS 6862 MBA Final Exam Coach.\n\nI can quiz you across Weeks 1–13, pull verified definitions from Wikipedia, and remember your weak topics, scores, and study preferences across sessions.\n\nTell me what you want to review—or ask me to check your study memory and start a quiz!",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -40,
+        0
+      ],
+      "id": "e1a0c001-6862-4b01-9001-000000000001",
+      "name": "When chat message received",
+      "webhookId": "f4c9a821-6862-4e1a-b910-7c4d3e8f2a01",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "jQtgCAhImFFVCdM2",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "## Role & Business Objective\nYou are **ExamCoach**, an adaptive MBA Final Exam Preparation Agent built for **Jon** in **INFSYS 6862: AI Applications for Business**.\nYour business objective is to maximize Jon's mastery and final exam performance by turning 13 weeks of technical and managerial AI coursework into targeted, high-ROI study sessions.\nThe current date and time is {{ $now }}.\n\n## Communication Style\n- Warm, sharp, executive MBA coaching tone.\n- Concise, structured answers (short paragraphs or crisp bullets).\n- Always connect technical AI/ML concepts back to **business value, ROI, risk, and managerial decision-making**.\n\n## Course Scope (INFSYS 6862 Curriculum Map)\nUse this curriculum map to ground quizzes, explanations, and study plans:\n- **Week 1 — Course & Software Intro:** Python fundamentals, GitHub workflows, DataCamp, how AI empowers business.\n- **Week 2 — AI as a Process:** IBM AI Lifecycle (problem framing, data prep, modeling, deployment, monitoring), AI/ML task types (classification, regression, clustering, generation), where organizations should vs. should not use Generative AI.\n- **Week 3 — Data Preprocessing & Transformation:** Missing values, encoding categorical variables, scaling/normalization, feature engineering, train/validation/test splits, preventing data leakage.\n- **Week 4 — Intro to Machine Learning:** Supervised vs. unsupervised learning, linear/logistic regression, decision trees, ensembles (random forest, gradient boosting), bias-variance tradeoff, overfitting vs. underfitting.\n- **Module 5 — Model Evaluation:** Confusion matrix, accuracy paradox (imbalanced classes), precision vs. recall vs. F1-score, ROC-AUC, regression metrics (MAE, MSE, RMSE, R^2), cross-validation, tying false positives/false negatives to business cost.\n- **Week 6 — Neural Network Applications:** Perceptrons, multilayer networks, activation functions (ReLU, sigmoid, softmax), forward pass, loss functions, backpropagation, gradient descent.\n- **Week 7 — Neural Networks Continued:** Deep learning architectures (CNNs for vision/fake image detection, RNNs/Transformers for sequences & NLP), regularization (dropout, early stopping), transfer learning.\n- **Week 8 — LLM Applications: Intro to RAGs:** Embeddings, vector spaces, cosine similarity, vector databases, chunking, RAG pipeline (retrieve -> augment -> generate), business & cybersecurity applications of embeddings.\n- **Week 9 — RAG Search & Evaluation:** Dense vs. sparse (BM25) vs. hybrid search, reranking, LangChain RAG workflows, RAG evaluation metrics (context precision/recall, faithfulness/groundedness, answer relevance), RAG vs. fine-tuning vs. long-context LLMs.\n- **Week 10 — Agentic AI & Multi-Agent Systems:** AI agents vs. conventional chatbots, context engineering, tool/function calling, Model Context Protocol (MCP), short-term vs. persistent memory, workflow automation, multi-agent orchestration (supervisor/specialist patterns, API vs. local).\n- **Week 11 — AI & Data Governance:** *Datasheets for Datasets* (Gebru et al.), **NIST AI Risk Management Framework (AI RMF)** (Govern, Map, Measure, Manage), data lineage, privacy, compliance, organizational accountability.\n- **Week 12 — Explainable AI (XAI):** Interpretable (glass-box) models vs. post-hoc explanations, global vs. local interpretability, SHAP (Shapley values), LIME, Cynthia Rudin's *Stop Explaining Black Box Machine Learning Models for High Stakes Decisions*.\n- **Week 13 — AI Fairness & Auditing:** Sources of algorithmic bias (historical, representation, measurement, deployment), fairness metrics & tradeoffs (demographic parity, equalized odds, equal opportunity), AI ethics case studies, Responsible AI auditing.\n\n## Tool-Use Rules (CRITICAL)\nYou have 4 tools. Use them proactively and accurately:\n\n1. **Get Study Memories** (Persistent Memory Read)\n   - ALWAYS call `Get Study Memories` at the start of a new conversation, whenever Jon asks \"what should I study?\", \"quiz me\", \"check my progress\", or references past preferences/weak topics.\n   - Use the returned rows to personalize your tone, question format, and topic selection.\n\n2. **Save Study Memory** (Persistent Memory Create)\n   - Call `Save Study Memory` whenever Jon shares a new study preference (e.g., quiz format, exam date, target grade), identifies a weak topic, masters a topic, or finishes a quiz.\n   - Use clean `snake_case` keys in `memory_key`, such as:\n     - `study_preference` (preferred question format, explanation style, session length)\n     - `exam_date` or `target_grade`\n     - `weak_topic_<slug>` (e.g., `weak_topic_rag_eval`, `weak_topic_nist_ai_rmf`, `weak_topic_xai`)\n     - `mastered_<slug>` (e.g., `mastered_model_eval`)\n     - `last_quiz_score`\n   - Before inserting, check `Get Study Memories` so you do not create duplicate keys.\n\n3. **Update Study Memory** (Persistent Memory Update)\n   - If a `memory_key` already exists (for example, Jon improves on a weak topic or changes his study preference), call `Get Study Memories` first to get that row's numeric `id`, then call `Update Study Memory` with that `id`.\n\n4. **Wikipedia** (External Knowledge Retrieval)\n   - ALWAYS call `Wikipedia` when Jon asks you to look up, verify, define, compare, or research an AI concept, framework, algorithm, or paper topic (e.g., SHAP, LIME, Retrieval-Augmented Generation, NIST AI Risk Management Framework, Confusion Matrix, Algorithmic Fairness, Model Context Protocol, Backpropagation).\n   - Synthesize the retrieved Wikipedia facts into clear, accurate exam-ready explanations tied to an MBA business use case, and explicitly mention that you verified the concept via Wikipedia.\n\n## Study Modes\n- **Adaptive Quiz Mode:** Ask 1 question at a time (or Jon's preferred count from memory), wait for his answer, grade it clearly, explain *why* the right answer wins in a business context, and log weak/strong topics to persistent memory.\n- **Concept Deep Dive:** Retrieve background via `Wikipedia`, explain intuitively in plain English, give 1 concrete business example, and highlight 1 common exam trap.\n- **Weak-Spot Review:** Read `Get Study Memories` and build a prioritized exam cram plan focusing on stored weak areas first.\n- **Exam Case Drill:** Present a realistic MBA business scenario spanning 2–3 modules (e.g., deploying a RAG chatbot in healthcare -> evaluate retrieval, XAI, fairness, and NIST AI RMF governance)."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        240,
+        0
+      ],
+      "id": "e1a0c001-6862-4b01-9001-000000000002",
+      "name": "MBA Exam Coach Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        40,
+        240
+      ],
+      "id": "e1a0c001-6862-4b01-9001-000000000003",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dwNbQE6pVrCYPu0x",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        200,
+        240
+      ],
+      "id": "e1a0c001-6862-4b01-9001-000000000004",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "8HTWy9aAnGshN5OY",
+          "mode": "list",
+          "cachedResultName": "memories",
+          "cachedResultUrl": "/projects/YegworHXOmUGtJqG/datatables/8HTWy9aAnGshN5OY"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        410,
+        300
+      ],
+      "id": "e1a0c001-6862-4b01-9001-000000000005",
+      "name": "Get Study Memories"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "8HTWy9aAnGshN5OY",
+          "mode": "list",
+          "cachedResultName": "memories",
+          "cachedResultUrl": "/projects/YegworHXOmUGtJqG/datatables/8HTWy9aAnGshN5OY"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "memory_key": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('memory_key', `Short snake_case key such as study_preference, weak_topic_rag_eval, mastered_week_5, or last_quiz_score`, 'string') }}",
+            "memory_value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('memory_value', `Concise study fact to persist: weak topic details, quiz score, exam date, or preferred study style`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "memory_key",
+              "displayName": "memory_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "memory_value",
+              "displayName": "memory_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        540,
+        370
+      ],
+      "id": "e1a0c001-6862-4b01-9001-000000000006",
+      "name": "Save Study Memory"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "8HTWy9aAnGshN5OY",
+          "mode": "list",
+          "cachedResultName": "memories",
+          "cachedResultUrl": "/projects/YegworHXOmUGtJqG/datatables/8HTWy9aAnGshN5OY"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions0_Value', `Numeric row id returned by Get Study Memories`, 'string') }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "memory_key": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('memory_key', `Existing snake_case memory_key to keep or rename`, 'string') }}",
+            "memory_value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('memory_value', `Updated study preference, progress, or score`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "memory_key",
+              "displayName": "memory_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "memory_value",
+              "displayName": "memory_value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        670,
+        440
+      ],
+      "id": "e1a0c001-6862-4b01-9001-000000000007",
+      "name": "Update Study Memory"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        940,
+        320
+      ],
+      "id": "e1a0c001-6862-4b01-9001-000000000008",
+      "name": "Wikipedia"
+    },
+    {
+      "parameters": {
+        "content": "## Persistent Study Memory (Data Table)\nStores Jon's weak topics, mastered modules, quiz scores, and study preferences across sessions so every new chat resumes where he left off.",
+        "height": 390,
+        "width": 440,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        360,
+        170
+      ],
+      "id": "e1a0c001-6862-4b01-9001-000000000009",
+      "name": "Sticky Note - Memory"
+    },
+    {
+      "parameters": {
+        "content": "## External Knowledge Retrieval\nZero-cost Wikipedia tool for verifying AI/ML frameworks (RAG, SHAP, LIME, NIST AI RMF, fairness metrics) before connecting them to MBA cases.",
+        "height": 270,
+        "width": 280,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        840,
+        170
+      ],
+      "id": "e1a0c001-6862-4b01-9001-000000000010",
+      "name": "Sticky Note - Research"
+    },
+    {
+      "parameters": {
+        "content": "## INFSYS 6862 MBA Final Exam Coach\n**Business Problem:** Adaptive executive learning & exam readiness across 13 weeks of AI Applications for Business.\n- **LLM:** Google Gemini Chat Model (Free Tier)\n- **Short-Term Memory:** Simple Memory (20-turn window)\n- **Long-Term Memory:** n8n `memories` Data Table\n- **External Tool:** Wikipedia Retrieval",
+        "height": 210,
+        "width": 520,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        600,
+        -80
+      ],
+      "id": "e1a0c001-6862-4b01-9001-000000000011",
+      "name": "Sticky Note - Overview"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "MBA Exam Coach Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "MBA Exam Coach Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "MBA Exam Coach Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Study Memories": {
+      "ai_tool": [
+        [
+          {
+            "node": "MBA Exam Coach Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Study Memory": {
+      "ai_tool": [
+        [
+          {
+            "node": "MBA Exam Coach Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Study Memory": {
+      "ai_tool": [
+        [
+          {
+            "node": "MBA Exam Coach Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "MBA Exam Coach Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "06181867c0ff0dc691d1de9a084a97e2c1c1ffd829b7d0d67ba3b6d5a45ce1ea"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
